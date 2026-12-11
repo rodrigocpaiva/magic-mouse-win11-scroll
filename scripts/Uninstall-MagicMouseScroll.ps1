@@ -10,7 +10,7 @@
     nenhum outro dispositivo ainda usar o filtro).
 #>
 [CmdletBinding()]
-param([switch]$RemoveDriver, [switch]$NoRestart)
+param([switch]$RemoveDriver, [switch]$RestartDevice)
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Common.ps1')
@@ -30,7 +30,7 @@ foreach ($id in $ids) {
     else { $target = Get-LowerFilters $id | Where-Object { $_ -ne $FilterName } }
     Set-LowerFilters -InstanceId $id -Filters @($target)
     Write-Ok "$id -> [$(@($target) -join ', ')]"
-    if (-not $NoRestart -and ($mice.InstanceId -contains $id)) { Restart-Device $id }
+    if ($RestartDevice -and ($mice.InstanceId -contains $id)) { Restart-Device $id }
 }
 
 if ($RemoveDriver) {
@@ -49,3 +49,4 @@ if ($RemoveDriver) {
 
 if (Test-Path $BackupFile) { Rename-Item $BackupFile ("backup-lowerfilters.{0:yyyyMMdd-HHmmss}.json" -f (Get-Date)) }
 Write-Host "`nReversão concluída." -ForegroundColor Green
+Show-ReconnectInstructions

@@ -103,3 +103,13 @@ function Restart-Device($instanceId) {
         else { Write-Warn2 'Não foi possível reiniciar o dispositivo. Reinicie o computador.' }
     }
 }
+
+function Show-ReconnectInstructions {
+    Write-Host ''
+    Write-Host '  >>> PASSO OBRIGATÓRIO: reconecte o mouse <<<' -ForegroundColor Yellow
+    Write-Host '  O Windows só carrega o filtro quando o mouse se conecta de novo.'
+    Write-Host '  1. Desligue o mouse no botão embaixo dele e ligue de novo (aguarde ~5 s).'
+    Write-Host '  2. Se ele não se mexer: Configurações > Bluetooth e dispositivos >'
+    Write-Host '     Magic Mouse > Remover dispositivo, e pareie novamente.'
+    Write-Host '  A configuração continua valendo após remover e parear de novo.'
+}

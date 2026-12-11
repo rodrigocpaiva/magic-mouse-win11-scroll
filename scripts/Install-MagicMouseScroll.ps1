@@ -24,15 +24,16 @@
 .PARAMETER SkipDriverInstall
     Não instala o driver; só registra o filtro (driver já presente).
 
-.PARAMETER NoRestart
-    Não reinicia o dispositivo ao final.
+.PARAMETER RestartDevice
+    Tenta reiniciar o dispositivo por software (desativar/ativar). Desligado por
+    padrão: em Bluetooth isso costuma deixar o mouse conectado mas sem mover.
 #>
 [CmdletBinding()]
 param(
     [string]$BootCampModel = 'MacBookPro14,1',
     [string]$BootCampPath,
     [switch]$SkipDriverInstall,
-    [switch]$NoRestart
+    [switch]$RestartDevice
 )
 
 $ErrorActionPreference = 'Stop'
@@ -154,11 +155,13 @@ $backup | ConvertTo-Json -Depth 4 | Set-Content $BackupFile -Encoding UTF8
 Write-Ok "Backup salvo em $BackupFile"
 
 # --- 4. Reiniciar ----------------------------------------------------------
-if (-not $NoRestart) {
+if ($RestartDevice) {
     Write-Step 'Reiniciando o dispositivo...'
     foreach ($m in $mice) { Restart-Device $m.InstanceId }
 }
 
-Write-Host "`nPronto! Teste a rolagem vertical e horizontal (Shift+roda não é necessário)." -ForegroundColor Green
-Write-Host 'Se não funcionar imediatamente, desligue/ligue o mouse ou reinicie o Windows.'
+Write-Host "`nFiltro registrado!" -ForegroundColor Green
+Show-ReconnectInstructions
+Write-Host ''
+Write-Host 'Obs.: a rolagem horizontal só funciona em aplicativos que a suportam (navegadores, Excel, etc.).'
 Write-Host 'Diagnóstico: scripts\Test-MagicMouseScroll.ps1  |  Reverter: scripts\Uninstall-MagicMouseScroll.ps1'

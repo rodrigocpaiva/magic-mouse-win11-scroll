@@ -14,7 +14,8 @@ Habilite a **rolagem vertical e horizontal** do Apple Magic Mouse em qualquer PC
 2. Baixe este repositório (**Code › Download ZIP**) e extraia.
 3. Dê dois cliques em **`Instalar.cmd`** e aceite a elevação (UAC).
 4. Aguarde. Na primeira vez são baixados cerca de 500 MB de drivers Boot Camp.
-5. Teste a rolagem. Se não funcionar de imediato, desligue e ligue o mouse ou reinicie o Windows.
+5. **Reconecte o mouse (obrigatório).** Desligue o mouse no botão embaixo dele e ligue de novo. Se o cursor não se mexer, vá em **Configurações › Bluetooth e dispositivos**, remova o Magic Mouse e pareie de novo. A configuração continua valendo depois do novo pareamento.
+6. Teste a rolagem.
 
 | Arquivo | O que faz |
 |---|---|
@@ -32,7 +33,11 @@ O `Install-MagicMouseScroll.ps1` faz o seguinte:
 2. **Obtém o driver**, se ele não existir. Baixa o [Brigadier](https://github.com/timsutton/brigadier), que baixa o pacote Boot Camp diretamente dos servidores da Apple. Depois instala **somente** o componente `AppleWirelessMouse`, primeiro pelo INF e, como alternativa, pelo `AppleWirelessMouse64.exe`. O `Setup.exe` completo do Boot Camp nunca é executado.
 3. **Faz backup** do valor `LowerFilters` atual em `%ProgramData%\MagicMouseScroll\backup-lowerfilters.json`.
 4. **Registra** `applewirelessmouse` como `LowerFilters` **apenas no nó do Magic Mouse**, sem mexer na classe de mouses inteira. Se a chave `Enum` negar acesso ao Administrador, a escrita é feita por uma tarefa agendada temporária como SYSTEM.
-5. **Reinicia** o dispositivo.
+O script **não** reinicia o dispositivo automaticamente. No Bluetooth, desativar e reativar o mouse por software costuma deixá-lo "conectado" mas sem mover. O Windows só carrega o filtro quando o mouse se reconecta, por isso a reconexão manual é necessária. Se quiser tentar o reinício por software mesmo assim, use `-RestartDevice`.
+
+### Sobre a rolagem horizontal
+
+A rolagem horizontal **não funciona em todos os aplicativos**. O driver envia o evento de rolagem horizontal padrão do Windows, mas cada aplicativo decide se o trata. Funciona em navegadores, no Excel e no Explorador de Arquivos. Em programas mais antigos ou que só leem a roda vertical, não acontece nada. Nesses casos, segurar **Shift** e rolar na vertical costuma rolar na horizontal.
 
 ### Opções avançadas
 
@@ -51,6 +56,7 @@ Execute no PowerShell como Administrador:
 
 ## Solução de problemas
 
+- **Mouse conectado, mas o cursor não se mexe após instalar**: desligue e ligue o mouse. Se não resolver, remova o Magic Mouse em Bluetooth e pareie de novo.
 - **"Nenhum Magic Mouse conectado"**: o mouse precisa estar pareado e conectado. Confira no Gerenciador de Dispositivos.
 - **Rolagem vertical funciona, horizontal não**: rode `Diagnosticar.cmd`. Se `LowerFilters` não contiver `applewirelessmouse`, rode `Instalar.cmd` de novo.
 - **Download do Boot Camp falhou**: baixe manualmente com `brigadier.exe -m MacBookPro14,1` e passe a pasta em `-BootCampPath`.
